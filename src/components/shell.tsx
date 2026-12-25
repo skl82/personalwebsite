@@ -71,12 +71,23 @@ export function Shell({ tabs }: { tabs: Tab[] }) {
     };
   }, [active]);
 
+  // Opening a tab adds a browser history step, so back returns to wherever you
+  // were. Closing one opened from the main screen takes that step back itself, so
+  // back never reopens what you just closed; any other close (a shared link, a
+  // switched tab, an open essay) replaces its own step with the main screen.
   const go = (id: string | null) => {
+    if (id === active) return;
     setActive(id);
-    const url = id ? `#${id}` : window.location.pathname;
-    window.history.replaceState(null, "", url);
-    // replaceState doesn't emit hashchange, so hash-driven panes (the writing
-    // pane's open-article state) wouldn't otherwise re-sync. Nudge them so
+    if (id) {
+      window.history.pushState({ fromHome: !active }, "", `#${id}`);
+    } else if (window.history.state?.fromHome) {
+      window.history.back();
+      return; // emits its own hashchange
+    } else {
+      window.history.replaceState(null, "", window.location.pathname);
+    }
+    // pushState/replaceState don't emit hashchange, so hash-driven panes (the
+    // writing pane's open-article state) wouldn't otherwise re-sync. Nudge them so
     // returning to a tab always lands on its top-level view (the article list).
     window.dispatchEvent(new Event("hashchange"));
   };
@@ -205,7 +216,7 @@ export function Shell({ tabs }: { tabs: Tab[] }) {
             activeTab && "pointer-events-none opacity-0",
           )}
         >
-          <PhotoStack onActiveChange={setHeroIndex} />
+          <PhotoStack covered={!!activeTab} onActiveChange={setHeroIndex} />
         </div>
 
         {/* one persistent viewer window per content tab */}

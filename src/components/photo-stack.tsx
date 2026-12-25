@@ -13,8 +13,11 @@ import { cn } from "@/lib/utils";
 // Sharp corners + a paper-print edge + a slight pinned-to-the-page tilt keep it
 // in the paper world of the rest of the site.
 export function PhotoStack({
+  covered,
   onActiveChange,
 }: {
+  // True while a pane is open.
+  covered?: boolean;
   onActiveChange?: (index: number) => void;
 }) {
   const photos = site.photos.slice(0, 3);
@@ -27,11 +30,14 @@ export function PhotoStack({
   // the photos (manual control wins) and respects reduced-motion preferences.
   useEffect(() => {
     if (paused || reduceMotion) return;
+    // Mobile: hold still under a full-screen pane. Swiping back slides in a
+    // snapshot of this page, and a different photo behind it would jump in after.
+    if (covered && window.matchMedia("(width < 768px)").matches) return;
     const id = setInterval(() => {
       setActive((i) => (i + 1) % photos.length);
     }, 3800);
     return () => clearInterval(id);
-  }, [paused, reduceMotion, photos.length]);
+  }, [paused, covered, reduceMotion, photos.length]);
 
   // Report the active facet up so the name can take on its color.
   useEffect(() => {
