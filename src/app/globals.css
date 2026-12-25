@@ -83,6 +83,14 @@
   html,
   body {
     background-color: #e0d9c8;
+    transition: background-color 0.2s ease-in-out;
+  }
+  /* An open pane recolors the page itself instead of painting over it. Safari
+     draws the page background behind its toolbars, so they change in step; it
+     only re-tints them for an overlay's color after the overlay's fade ends. */
+  html:has([data-pane-open]),
+  html:has([data-pane-open]) body {
+    background-color: var(--color-paper-2);
   }
   body::before,
   body::after {

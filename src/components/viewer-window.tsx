@@ -23,7 +23,7 @@ export function ViewerWindow({
   }, [active]);
 
   return (
-    <div className="flex h-full w-full flex-col bg-paper-2 pt-[env(safe-area-inset-top)] md:border md:border-line md:pt-0 md:shadow-[0_24px_70px_-30px_rgba(40,33,20,0.55)]">
+    <div className="flex h-full w-full flex-col pt-[env(safe-area-inset-top)] md:border md:bg-paper-2 md:border-line md:pt-0 md:shadow-[0_24px_70px_-30px_rgba(40,33,20,0.55)]">
       {/* title bar */}
       <div className="flex shrink-0 items-center justify-between border-b border-line px-4 py-2.5">
         <span className="flex items-center gap-2 text-sm text-muted">

@@ -100,7 +100,14 @@ export function Shell({ tabs }: { tabs: Tab[] }) {
           meets the home indicator / floating Safari toolbar. pb gains the
           safe-area inset to keep the last nav item ("resume") clear of them.
           md:py-0 restores the desktop layout untouched (and env() is 0 there). */}
-      <div className="flex items-center justify-center px-6 pt-10 pb-[calc(2.5rem+env(safe-area-inset-bottom))] md:w-1/2 md:flex-1 md:px-8 md:py-0">
+      <div
+        className={cn(
+          "flex items-center justify-center px-6 pt-10 pb-[calc(2.5rem+env(safe-area-inset-bottom))] max-md:transition-opacity max-md:duration-200 max-md:ease-in-out md:w-1/2 md:flex-1 md:px-8 md:py-0",
+          // Mobile panes have no background of their own (see globals.css), so
+          // the page fades out from under them.
+          activeTab && "max-md:pointer-events-none max-md:opacity-0",
+        )}
+      >
         <div className="flex flex-col items-center md:items-start">
           <button onClick={() => go(null)} className="text-center md:text-left">
             <h1 className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">
@@ -195,9 +202,7 @@ export function Shell({ tabs }: { tabs: Tab[] }) {
             // Mobile: in normal flow at the top of the scrolling page, sized by
             // PhotoStack itself. Desktop (md+): an absolute pane that cross-fades.
             "flex items-center justify-center px-6 pt-[calc(2rem+env(safe-area-inset-top))] opacity-100 transition-opacity duration-200 ease-in-out md:absolute md:inset-0 md:px-8 md:pt-0",
-            // On desktop the hero cross-fades with the active pane. On mobile the
-            // pane is a full-screen overlay, so the hero simply stays put behind it.
-            activeTab && "md:pointer-events-none md:opacity-0",
+            activeTab && "pointer-events-none opacity-0",
           )}
         >
           <PhotoStack onActiveChange={setHeroIndex} />
@@ -224,7 +229,10 @@ export function Shell({ tabs }: { tabs: Tab[] }) {
                   // hero + nav. Desktop (md+): an absolute pane within the right
                   // half that cross-fades with the hero — unchanged.
                   "flex items-center justify-center transition-[opacity,visibility] duration-200 ease-in-out",
-                  "fixed inset-0 z-50 md:absolute md:z-auto md:px-8",
+                  // It stops just short of the bottom because Safari tints the
+                  // strip behind its toolbar with whatever fixed content touches
+                  // that edge (e.g. a dark Spotify player scrolled there).
+                  "fixed inset-x-0 top-0 bottom-1 z-50 md:absolute md:bottom-0 md:z-auto md:px-8",
                   // Transparent isn't enough on mobile: iOS hands a swipe to the
                   // scroll area of a see-through pane on top (even one with
                   // pointer-events: none), so the page beneath wouldn't scroll.
