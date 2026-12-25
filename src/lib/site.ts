@@ -13,7 +13,7 @@ export const site = {
 
   // Short bio shown under the name on the home screen. One or two sentences.
   // Set to "" to hide it.
-  bio: "A Hoya graduate operating in startups, VC, and metal guitar playing; writing and coding on the side.", // REPLACE
+  bio: "A Hoya graduate operating in startups, VC, and metal guitar playing; podcasting, writing, and coding on the side.", // REPLACE
 
   // The three layered hero portraits (top → middle → bottom of the stack).
   // Files live in /public. Cropped to 4:5 and rounded automatically.

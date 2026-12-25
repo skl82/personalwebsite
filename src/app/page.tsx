@@ -2,6 +2,7 @@ import { MDXRemote } from "next-mdx-remote/rsc";
 import remarkGfm from "remark-gfm";
 import { Shell, type Tab } from "@/components/shell";
 import { MusicPane } from "@/components/panes/music-pane";
+import { PodcastPane } from "@/components/panes/podcast-pane";
 import { ReadingPane } from "@/components/panes/reading-pane";
 import { WritingPane } from "@/components/panes/writing-pane";
 import { ProjectsPane } from "@/components/panes/projects-pane";
@@ -44,6 +45,7 @@ export default function Home() {
 
   const tabs: Tab[] = [
     { id: "music", label: "Music", content: <MusicPane /> },
+    { id: "podcast", label: "Podcast", content: <PodcastPane /> },
     { id: "reading", label: "Reading", content: <ReadingPane /> },
     { id: "writing", label: "Writing", content: <WritingPane posts={posts} bodies={bodies} /> },
     { id: "projects", label: "Projects", content: <ProjectsPane /> },

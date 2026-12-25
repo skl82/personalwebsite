@@ -66,8 +66,10 @@ export function Shell({ tabs }: { tabs: Tab[] }) {
       {/* On mobile this sits at the bottom (flex-col-reverse), so its lower edge
           meets the home indicator / floating Safari toolbar. pb gains the
           safe-area inset to keep the last nav item ("resume") clear of them.
+          The top padding (here and on the hero) scales with screen height, so a
+          short phone spends its space on the photo rather than on gaps.
           md:py-0 restores the desktop layout untouched (and env() is 0 there). */}
-      <div className="flex flex-1 items-center justify-center px-8 pt-14 pb-[calc(1.5rem+env(safe-area-inset-bottom))] max-[380px]:pt-5 md:w-1/2 md:py-0">
+      <div className="flex flex-1 items-center justify-center px-8 pt-[clamp(1.75rem,5dvh,3.5rem)] pb-[calc(1.5rem+env(safe-area-inset-bottom))] max-[380px]:pt-5 md:w-1/2 md:py-0">
         <div className="flex flex-col items-center md:items-start">
           <button onClick={() => go(null)} className="text-center md:text-left">
             <h1 className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">
@@ -87,9 +89,10 @@ export function Shell({ tabs }: { tabs: Tab[] }) {
             </p>
           )}
 
-          {/* Mobile: a 2×3 spreadsheet-style grid (Music/Reading · Writing/Projects
-              · Contact/Resume) — half the height of a 6-item column, keeping the
-              bio + nav clear of the photo stack. Cells share hairline borders to
+          {/* Mobile: a 2×3 spreadsheet-style grid (Music/Podcast · Reading/Writing
+              · Projects/Resume) with Contact Me spanning both columns beneath it
+              — a lone last cell takes the full row. Far shorter than a 7-item
+              column, keeping the bio + nav clear of the photo stack. Cells share hairline borders to
               read as one continuous rectangle: the container draws the top + left
               edges, each cell draws its right + bottom edge (so no doubling).
               Desktop (md+): the original borderless vertical list. */}
@@ -118,7 +121,7 @@ export function Shell({ tabs }: { tabs: Tab[] }) {
                     href={t.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group relative inline-flex items-center text-lg text-muted transition-colors hover:text-ink max-md:order-1 max-md:flex max-md:items-center max-md:justify-center max-md:border-r-2 max-md:border-b-2 max-md:border-line max-md:py-3 max-[380px]:max-md:py-2 sm:text-xl"
+                    className="group relative inline-flex items-center text-lg text-muted transition-colors hover:text-ink max-md:flex max-md:items-center max-md:justify-center max-md:border-r-2 max-md:border-b-2 max-md:border-line max-md:py-3 max-[380px]:max-md:py-2 sm:text-xl"
                   >
                     {marker}
                     <span>{t.label}</span>
@@ -137,7 +140,7 @@ export function Shell({ tabs }: { tabs: Tab[] }) {
                   key={t.id}
                   onClick={() => go(on ? null : t.id)}
                   aria-current={on ? "true" : undefined}
-                  className="group relative text-lg text-muted transition-colors hover:text-ink max-md:flex max-md:items-center max-md:justify-center max-md:border-r-2 max-md:border-b-2 max-md:border-line max-md:py-3 max-[380px]:max-md:py-2 sm:text-xl"
+                  className="group relative text-lg text-muted transition-colors hover:text-ink max-md:last:odd:col-span-2 max-md:flex max-md:items-center max-md:justify-center max-md:border-r-2 max-md:border-b-2 max-md:border-line max-md:py-3 max-[380px]:max-md:py-2 sm:text-xl"
                 >
                   {marker}
                   <span className={on ? "text-ink" : undefined}>{t.label}</span>
@@ -165,7 +168,7 @@ export function Shell({ tabs }: { tabs: Tab[] }) {
             // resolve the latter, which let the photo overflow onto the name
             // under Display Zoom). Desktop (md+): back to the absolute, opacity
             // cross-faded pane, unchanged.
-            "flex flex-1 min-h-0 items-center justify-center px-8 pt-14 pb-0 opacity-100 transition-opacity duration-200 ease-in-out max-[380px]:pt-6 md:absolute md:inset-0 md:pt-0 md:pb-0",
+            "flex flex-1 min-h-0 items-center justify-center px-8 pt-[clamp(1.75rem,5dvh,3.5rem)] pb-0 opacity-100 transition-opacity duration-200 ease-in-out max-[380px]:pt-6 md:absolute md:inset-0 md:pt-0 md:pb-0",
             // On desktop the hero cross-fades with the active pane. On mobile the
             // pane is a full-screen overlay, so the hero simply stays put behind it.
             activeTab && "md:pointer-events-none md:opacity-0",
