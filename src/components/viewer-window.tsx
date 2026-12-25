@@ -24,8 +24,9 @@ export function ViewerWindow({
 
   return (
     <div className="flex h-full w-full flex-col pt-[env(safe-area-inset-top)] md:border md:bg-paper-2 md:border-line md:pt-0 md:shadow-[0_24px_70px_-30px_rgba(40,33,20,0.55)]">
-      {/* title bar */}
-      <div className="flex shrink-0 items-center justify-between border-b border-line px-4 py-2.5">
+      {/* title bar — on touch screens the close button is a 48px target, which
+          then sets the bar's height; with a mouse it stays compact */}
+      <div className="flex shrink-0 items-center justify-between border-b border-line px-4 py-2.5 pointer-coarse:py-0">
         <span className="flex items-center gap-2 text-sm text-muted">
           <span className="h-1.5 w-1.5 bg-accent" />
           {title}
@@ -34,9 +35,9 @@ export function ViewerWindow({
           type="button"
           onClick={onClose}
           aria-label="close"
-          className="text-muted transition-colors hover:text-accent"
+          className="text-muted transition-colors hover:text-accent pointer-coarse:-mr-3 pointer-coarse:flex pointer-coarse:size-12 pointer-coarse:items-center pointer-coarse:justify-center"
         >
-          <X className="h-4 w-4" />
+          <X className="h-4 w-4 pointer-coarse:size-6" />
         </button>
       </div>
       {/* scrollable body — vertical only: overflow-y-auto alone would let a
