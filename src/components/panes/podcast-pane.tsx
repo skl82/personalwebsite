@@ -14,7 +14,7 @@ export function PodcastPane() {
               href={podcast.spotifyUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="transition-colors hover:text-accent"
+              className="link"
             >
               {podcast.title}:
               <br />

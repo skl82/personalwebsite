@@ -11,7 +11,7 @@ export function ProjectsPane() {
           rel="noopener noreferrer"
           className="link mb-6 inline-block text-sm text-muted"
         >
-          See more on github ↗
+          See more on GitHub ↗
         </a>
       )}
 

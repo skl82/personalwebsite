@@ -81,7 +81,7 @@ export function WritingPane({
         rel="noopener noreferrer"
         className="link mb-6 inline-block text-sm text-muted"
       >
-        Subscribe on substack ↗
+        Subscribe on Substack ↗
       </a>
 
       {posts.length === 0 ? (
