@@ -43,7 +43,7 @@ export const projects: Project[] = [
     year: "2025",
     description:
       "My first-ever personal coding project. A dashboard that replaces the paper money on Monopoly night and keeps track of everyone's cash, properties, houses, mortgages, and trades. It works out rent payments automatically, saves games in the browser, and covers (nearly) every permutation of the official rules.",
-    tags: ["react", "typescript", "vite", "tailwind", "dexie"],
+    tags: ["react", "typescript", "vite", "tailwind", "dexie", "webrtc"],
     url: "https://www.monopolytracker.com",
   },
 ];
