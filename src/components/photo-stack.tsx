@@ -42,17 +42,12 @@ export function PhotoStack({
     <div
       className={cn(
         "relative [transform:rotate(1.5deg)]",
-        // Mobile: a compact triptych for the top half of the stacked layout.
-        // h-full makes the photo fill the flex space its (now flex-sized) half
-        // leaves it, so when the bio/nav half needs more room — bigger text,
-        // narrower viewport, iOS Display Zoom — the photo shrinks to fit instead
-        // of overflowing onto the name. max-height (a viewport unit, not a
-        // percentage) caps how large it grows on a roomy screen, matching the
-        // old 38dvh feel. Driving the height through flexbox + a vh cap avoids
-        // the percentage-of-an-absolute-box that iOS Safari won't resolve.
-        "[width:clamp(220px,72vw,360px)] max-md:h-full max-md:[max-height:clamp(220px,38dvh,400px)]",
+        // Mobile: the page scrolls, so the photos take a big share of the first
+        // screen while leaving the name, bio and top of the menu peeking below.
+        // svh (not dvh) so they don't resize as Safari's toolbar collapses.
+        "w-full max-w-lg [height:clamp(320px,56svh,560px)]",
         // Desktop (md+): the original full-bleed dimensions, unchanged.
-        "md:[width:clamp(320px,46vw,540px)] md:[height:clamp(440px,82vh,720px)]",
+        "md:max-w-none md:[width:clamp(320px,46vw,540px)] md:[height:clamp(440px,82vh,720px)]",
       )}
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
@@ -68,7 +63,7 @@ export function PhotoStack({
               onFocus={() => setActive(i)}
               onClick={() => setActive(i)}
               aria-label={`portrait ${i + 1}`}
-              className="group relative h-full min-w-0 overflow-hidden ring-[3px] ring-paper shadow-[0_24px_60px_-18px_rgba(40,33,20,0.5)] focus:outline-none"
+              className="group relative h-full min-w-0 overflow-hidden ring-[3px] ring-paper md:shadow-[0_24px_60px_-18px_rgba(40,33,20,0.5)] focus:outline-none"
               style={{ flexBasis: 0 }}
               animate={{ flexGrow: on ? 3.4 : 1 }}
               transition={{ type: "spring", stiffness: 160, damping: 28 }}
@@ -77,7 +72,7 @@ export function PhotoStack({
                 src={src}
                 alt={`portrait ${i + 1}`}
                 fill
-                sizes="(max-width: 768px) 60vw, 540px"
+                sizes="(max-width: 768px) 100vw, 540px"
                 quality={90}
                 priority={i === 0}
                 className={cn(

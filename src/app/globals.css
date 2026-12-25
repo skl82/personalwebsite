@@ -28,8 +28,9 @@
   }
   body {
     height: 100%;
-    /* The main page never scrolls — only the viewer window does (its own
-       overflow). overscroll-behavior kills rubber-band/bounce too. */
+    /* On desktop the main page never scrolls — only the viewer window does (its
+       own overflow). Mobile turns scrolling back on below. overscroll-behavior
+       kills rubber-band/bounce too. */
     overflow: hidden;
     overscroll-behavior: none;
     background-color: var(--color-paper);
@@ -85,6 +86,30 @@
   }
   body::before,
   body::after {
+    display: none;
+  }
+
+  /* The main page scrolls on mobile, except while a full-screen pane covers it
+     (the pane does its own scrolling, and the page keeps its place behind). */
+  body:not(:has([data-pane-open])) {
+    overflow: visible;
+  }
+
+  /* Stop dead at the top, which also turns off Safari's pull-to-refresh. Safari
+     only honors this on the root element, not on body. CSS can't target a single
+     end, so Shell lifts it in the lower half of the page to let the bottom
+     bounce as usual. */
+  html {
+    overscroll-behavior-y: none;
+  }
+
+  /* No visible scroll bars on mobile, on the page or in the panes. */
+  html,
+  .scroll-paper {
+    scrollbar-width: none;
+  }
+  html::-webkit-scrollbar,
+  .scroll-paper::-webkit-scrollbar {
     display: none;
   }
 }

@@ -43,6 +43,23 @@ export function Shell({ tabs }: { tabs: Tab[] }) {
     return () => window.removeEventListener("hashchange", sync);
   }, [tabs]);
 
+  // Mobile: globals.css stops the page dead at both ends. Lift that in the lower
+  // half so only the top is firm and the bottom keeps the native bounce. (Desktop
+  // never scrolls the page, so this never applies there.)
+  useEffect(() => {
+    const root = document.documentElement;
+    const sync = () => {
+      const lowerHalf = window.scrollY > (root.scrollHeight - window.innerHeight) / 2;
+      root.style.overscrollBehaviorY = lowerHalf ? "auto" : "";
+    };
+    sync();
+    window.addEventListener("scroll", sync, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", sync);
+      root.style.overscrollBehaviorY = "";
+    };
+  }, []);
+
   const go = (id: string | null) => {
     setActive(id);
     const url = id ? `#${id}` : window.location.pathname;
@@ -61,15 +78,18 @@ export function Shell({ tabs }: { tabs: Tab[] }) {
   const heroColor = site.heroAccents?.[heroIndex];
 
   return (
-    <div className="relative z-10 flex h-dvh w-full flex-col-reverse overflow-hidden md:flex-row">
+    // Mobile: a normal scrolling page, at least one screen tall (svh, so it
+    // doesn't jump as Safari's toolbar collapses). Desktop: locked to the screen.
+    <div
+      data-pane-open={activeTab ? "" : undefined}
+      className="relative z-10 flex min-h-svh w-full flex-col-reverse justify-end overflow-x-clip md:h-dvh md:flex-row md:justify-start md:overflow-hidden"
+    >
       {/* LEFT HALF — name + nav, centered */}
       {/* On mobile this sits at the bottom (flex-col-reverse), so its lower edge
           meets the home indicator / floating Safari toolbar. pb gains the
           safe-area inset to keep the last nav item ("resume") clear of them.
-          The top padding (here and on the hero) scales with screen height, so a
-          short phone spends its space on the photo rather than on gaps.
           md:py-0 restores the desktop layout untouched (and env() is 0 there). */}
-      <div className="flex flex-1 items-center justify-center px-8 pt-[clamp(1.75rem,5dvh,3.5rem)] pb-[calc(1.5rem+env(safe-area-inset-bottom))] max-[380px]:pt-5 md:w-1/2 md:py-0">
+      <div className="flex items-center justify-center px-6 pt-10 pb-[calc(2.5rem+env(safe-area-inset-bottom))] md:w-1/2 md:flex-1 md:px-8 md:py-0">
         <div className="flex flex-col items-center md:items-start">
           <button onClick={() => go(null)} className="text-center md:text-left">
             <h1 className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">
@@ -84,19 +104,18 @@ export function Shell({ tabs }: { tabs: Tab[] }) {
           </button>
 
           {site.bio && (
-            <p className="mt-4 max-w-xs text-center text-sm leading-relaxed text-ink/85 max-[380px]:mt-3 sm:max-w-sm md:text-left">
+            <p className="mt-4 max-w-xs text-center text-sm leading-relaxed text-ink/85 sm:max-w-sm md:text-left">
               {site.bio}
             </p>
           )}
 
           {/* Mobile: a 2×3 spreadsheet-style grid (Music/Podcast · Reading/Writing
               · Projects/Resume) with Contact Me spanning both columns beneath it
-              — a lone last cell takes the full row. Far shorter than a 7-item
-              column, keeping the bio + nav clear of the photo stack. Cells share hairline borders to
-              read as one continuous rectangle: the container draws the top + left
-              edges, each cell draws its right + bottom edge (so no doubling).
+              — a lone last cell takes the full row. Cells share hairline borders
+              to read as one continuous rectangle: the container draws the top +
+              left edges, each cell its right + bottom edge (so no doubling).
               Desktop (md+): the original borderless vertical list. */}
-          <nav className="mt-8 grid w-full grid-cols-2 border-t-2 border-l-2 border-line max-[380px]:mt-5 sm:mt-10 md:flex md:w-auto md:flex-col md:items-start md:gap-4 md:border-0">
+          <nav className="mt-8 grid w-full grid-cols-2 border-t-2 border-l-2 border-line sm:mt-10 md:flex md:w-auto md:flex-col md:items-start md:gap-4 md:border-0">
             {tabs.map((t) => {
               const on = t.id === active;
 
@@ -121,7 +140,7 @@ export function Shell({ tabs }: { tabs: Tab[] }) {
                     href={t.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group relative inline-flex items-center text-lg text-muted transition-colors hover:text-ink max-md:flex max-md:items-center max-md:justify-center max-md:border-r-2 max-md:border-b-2 max-md:border-line max-md:py-3 max-[380px]:max-md:py-2 sm:text-xl"
+                    className="group relative inline-flex items-center text-lg text-muted transition-colors hover:text-ink max-md:flex max-md:items-center max-md:justify-center max-md:border-r-2 max-md:border-b-2 max-md:border-line max-md:py-3.5 sm:text-xl"
                   >
                     {marker}
                     <span>{t.label}</span>
@@ -140,7 +159,7 @@ export function Shell({ tabs }: { tabs: Tab[] }) {
                   key={t.id}
                   onClick={() => go(on ? null : t.id)}
                   aria-current={on ? "true" : undefined}
-                  className="group relative text-lg text-muted transition-colors hover:text-ink max-md:last:odd:col-span-2 max-md:flex max-md:items-center max-md:justify-center max-md:border-r-2 max-md:border-b-2 max-md:border-line max-md:py-3 max-[380px]:max-md:py-2 sm:text-xl"
+                  className="group relative text-lg text-muted transition-colors hover:text-ink max-md:last:odd:col-span-2 max-md:flex max-md:items-center max-md:justify-center max-md:border-r-2 max-md:border-b-2 max-md:border-line max-md:py-3.5 sm:text-xl"
                 >
                   {marker}
                   <span className={on ? "text-ink" : undefined}>{t.label}</span>
@@ -157,18 +176,14 @@ export function Shell({ tabs }: { tabs: Tab[] }) {
           on landing and stay warm in the background, so opening a tab is
           instant — no re-mount, no jerky reload. Inert hides inactive panes
           from pointer + keyboard without unmounting them. */}
-      <div className="relative flex flex-col flex-1 min-h-0 md:block md:w-1/2">
+      <div className="relative md:w-1/2 md:flex-1">
         {/* hero */}
         <div
           inert={activeTab ? true : undefined}
           className={cn(
-            // Mobile: a normal flex child that shrinks as the nav/bio half
-            // claims space — so the carousel's height is set by flexbox, not by
-            // a percentage measured against an absolute box (iOS Safari fails to
-            // resolve the latter, which let the photo overflow onto the name
-            // under Display Zoom). Desktop (md+): back to the absolute, opacity
-            // cross-faded pane, unchanged.
-            "flex flex-1 min-h-0 items-center justify-center px-8 pt-[clamp(1.75rem,5dvh,3.5rem)] pb-0 opacity-100 transition-opacity duration-200 ease-in-out max-[380px]:pt-6 md:absolute md:inset-0 md:pt-0 md:pb-0",
+            // Mobile: in normal flow at the top of the scrolling page, sized by
+            // PhotoStack itself. Desktop (md+): an absolute pane that cross-fades.
+            "flex items-center justify-center px-6 pt-[calc(2rem+env(safe-area-inset-top))] opacity-100 transition-opacity duration-200 ease-in-out md:absolute md:inset-0 md:px-8 md:pt-0",
             // On desktop the hero cross-fades with the active pane. On mobile the
             // pane is a full-screen overlay, so the hero simply stays put behind it.
             activeTab && "md:pointer-events-none md:opacity-0",
@@ -194,24 +209,18 @@ export function Shell({ tabs }: { tabs: Tab[] }) {
                 // the cross-fade is unaffected.
                 style={{ opacity: on ? 1 : 0 }}
                 className={cn(
-                  // Mobile: a full-screen fixed overlay that floats above the
+                  // Mobile: a fixed overlay that fills the screen, above the
                   // hero + nav. Desktop (md+): an absolute pane within the right
                   // half that cross-fades with the hero — unchanged.
-                  "flex items-center justify-center transition-opacity duration-200 ease-in-out",
-                  "fixed inset-0 z-50 p-4 md:absolute md:z-auto md:p-0 md:px-8",
-                  !on && "pointer-events-none",
+                  "flex items-center justify-center transition-[opacity,visibility] duration-200 ease-in-out",
+                  "fixed inset-0 z-50 md:absolute md:z-auto md:px-8",
+                  // Transparent isn't enough on mobile: iOS hands a swipe to the
+                  // scroll area of a see-through pane on top (even one with
+                  // pointer-events: none), so the page beneath wouldn't scroll.
+                  !on && "pointer-events-none max-md:invisible",
                 )}
               >
-                {/* Mobile-only scrim: dims the page and closes the overlay when
-                    tapped outside the window. Hidden on desktop. */}
-                <button
-                  type="button"
-                  aria-label="close"
-                  tabIndex={-1}
-                  onClick={() => go(null)}
-                  className="absolute inset-0 -z-10 cursor-default bg-ink/40 backdrop-blur-[2px] md:hidden"
-                />
-                <div className="h-full max-h-[85vh] w-full max-w-xl md:max-h-[min(80vh,660px)]">
+                <div className="h-full w-full md:max-h-[min(80vh,660px)] md:max-w-xl">
                   <ViewerWindow
                     title={t.label}
                     active={on}

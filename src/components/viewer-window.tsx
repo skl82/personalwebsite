@@ -23,7 +23,7 @@ export function ViewerWindow({
   }, [active]);
 
   return (
-    <div className="flex h-full w-full flex-col border border-line bg-paper-2 shadow-[0_24px_70px_-30px_rgba(40,33,20,0.55)]">
+    <div className="flex h-full w-full flex-col bg-paper-2 pt-[env(safe-area-inset-top)] md:border md:border-line md:pt-0 md:shadow-[0_24px_70px_-30px_rgba(40,33,20,0.55)]">
       {/* title bar */}
       <div className="flex shrink-0 items-center justify-between border-b border-line px-4 py-2.5">
         <span className="flex items-center gap-2 text-sm text-muted">
@@ -43,7 +43,7 @@ export function ViewerWindow({
           too-wide child scroll it sideways, and long words wrap instead */}
       <div
         ref={scrollRef}
-        className="scroll-paper min-h-0 flex-1 overflow-x-hidden overflow-y-auto wrap-break-word px-5 py-6 sm:px-7"
+        className="scroll-paper min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain wrap-break-word px-5 pt-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:px-7"
       >
         {children}
       </div>
