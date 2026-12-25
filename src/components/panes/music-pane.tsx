@@ -14,8 +14,13 @@ export function MusicPane() {
         </h2>
         <ul className="border-t border-line">
           {bands.map((band) => (
-            <li key={band.name} className="relative border-b border-line py-4">
-              <div className="flex items-baseline justify-between gap-4">
+            <li
+              key={band.name}
+              className="@container relative border-b border-line py-4"
+            >
+              {/* The dates drop below the name when the pane itself is narrow
+                  (phones, or a half-width pane on a small tablet/foldable). */}
+              <div className="flex flex-col gap-0.5 @sm:flex-row @sm:items-baseline @sm:justify-between @sm:gap-4">
                 <h3 className="text-lg text-ink">
                   {band.link ? (
                     <a

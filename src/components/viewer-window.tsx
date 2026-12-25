@@ -39,10 +39,11 @@ export function ViewerWindow({
           <X className="h-4 w-4" />
         </button>
       </div>
-      {/* scrollable body */}
+      {/* scrollable body — vertical only: overflow-y-auto alone would let a
+          too-wide child scroll it sideways, and long words wrap instead */}
       <div
         ref={scrollRef}
-        className="scroll-paper min-h-0 flex-1 overflow-y-auto px-5 py-6 sm:px-7"
+        className="scroll-paper min-h-0 flex-1 overflow-x-hidden overflow-y-auto wrap-break-word px-5 py-6 sm:px-7"
       >
         {children}
       </div>
