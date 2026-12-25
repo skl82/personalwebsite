@@ -97,8 +97,7 @@
 
   /* Stop dead at the top, which also turns off Safari's pull-to-refresh. Safari
      only honors this on the root element, not on body. CSS can't target a single
-     end, so Shell lifts it in the lower half of the page to let the bottom
-     bounce as usual. */
+     end, so Shell lifts it while the finger moves up to let the bottom bounce. */
   html {
     overscroll-behavior-y: none;
   }

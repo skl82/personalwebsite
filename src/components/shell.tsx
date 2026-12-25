@@ -43,22 +43,33 @@ export function Shell({ tabs }: { tabs: Tab[] }) {
     return () => window.removeEventListener("hashchange", sync);
   }, [tabs]);
 
-  // Mobile: globals.css stops the page dead at both ends. Lift that in the lower
-  // half so only the top is firm and the bottom keeps the native bounce. (Desktop
-  // never scrolls the page, so this never applies there.)
+  // Mobile: globals.css stops the page dead at both ends. Allow the native bounce
+  // while the finger moves up, so only the bottom is stretchy. This follows the
+  // drag, not the scroll position: switching while the page coasts or is stretched
+  // makes Safari snap it back in one frame. (Desktop never scrolls the page.)
   useEffect(() => {
+    if (active) return;
     const root = document.documentElement;
-    const sync = () => {
-      const lowerHalf = window.scrollY > (root.scrollHeight - window.innerHeight) / 2;
-      root.style.overscrollBehaviorY = lowerHalf ? "auto" : "";
+    let lastY = 0;
+    const onStart = (e: TouchEvent) => {
+      lastY = e.touches[0].clientY;
     };
-    sync();
-    window.addEventListener("scroll", sync, { passive: true });
+    const onMove = (e: TouchEvent) => {
+      const dy = e.touches[0].clientY - lastY;
+      if (!dy) return;
+      lastY += dy;
+      const max = root.scrollHeight - window.innerHeight;
+      if (window.scrollY < 0 || window.scrollY > max) return;
+      root.style.overscrollBehaviorY = dy < 0 ? "auto" : "";
+    };
+    window.addEventListener("touchstart", onStart, { passive: true });
+    window.addEventListener("touchmove", onMove, { passive: true });
     return () => {
-      window.removeEventListener("scroll", sync);
+      window.removeEventListener("touchstart", onStart);
+      window.removeEventListener("touchmove", onMove);
       root.style.overscrollBehaviorY = "";
     };
-  }, []);
+  }, [active]);
 
   const go = (id: string | null) => {
     setActive(id);
